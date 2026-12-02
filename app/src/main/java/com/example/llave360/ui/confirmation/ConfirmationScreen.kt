@@ -3,6 +3,7 @@ package com.example.llave360.ui.confirmation
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -43,6 +44,10 @@ fun ConfirmationScreen(
 
     var phone by rememberSaveable {
         mutableStateOf("")
+    }
+
+    var privacyAccepted by rememberSaveable {
+        mutableStateOf(false)
     }
 
     Column(
@@ -257,6 +262,51 @@ fun ConfirmationScreen(
                         Modifier.fillMaxWidth()
                 )
 
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
+                    verticalAlignment =
+                        Alignment.CenterVertically
+                ) {
+                    Checkbox(
+                        checked = privacyAccepted,
+                        onCheckedChange = {
+                            privacyAccepted = it
+                        },
+                        enabled = !isSubmitting
+                    )
+
+                    Column(
+                        modifier =
+                            Modifier.weight(1f)
+                    ) {
+                        Text(
+                            "Acepto el uso de mis datos para gestionar la solicitud y entiendo que la base principal está en Estados Unidos.",
+                            style =
+                                MaterialTheme.typography.bodySmall
+                        )
+
+                        Text(
+                            "Leer política de privacidad",
+                            modifier =
+                                Modifier.clickable {
+                                    context.startActivity(
+                                        Intent(
+                                            Intent.ACTION_VIEW,
+                                            Uri.parse("https://llaveweb.vercel.app/privacy.html")
+                                        )
+                                    )
+                                },
+                            color =
+                                MaterialTheme.colorScheme.primary,
+                            style =
+                                MaterialTheme.typography.labelLarge
+                        )
+                    }
+                }
+
                 if (!requestError.isNullOrBlank()) {
                     Text(
                         requestError,
@@ -327,11 +377,12 @@ fun ConfirmationScreen(
                         clientName,
                         phone
                     ) {
+                        privacyAccepted = false
                         context.startActivity(
                             Intent(
                                 Intent.ACTION_VIEW,
                                 Uri.parse(
-                                    "https://wa.me/541164627789?text=$message"
+                                    "https://wa.me/5491131716966?text=$message"
                                 )
                             )
                         )
@@ -340,7 +391,8 @@ fun ConfirmationScreen(
                 enabled =
                     !isSubmitting &&
                         clientName.isNotBlank() &&
-                        phone.isNotBlank(),
+                        phone.isNotBlank() &&
+                        privacyAccepted,
                 modifier =
                     Modifier.fillMaxWidth()
             ) {
